@@ -1,9 +1,12 @@
 ﻿Imports System.Data
 Imports System.IO
 Imports System.Text
+Imports System.Drawing
 Imports Npgsql
 
 Public Class Form1
+    Private lastNgCount As Integer = 0
+
 
     ' PostgreSQL接続文字列
     Private connString As String =
@@ -29,10 +32,19 @@ Public Class Form1
 
                 conn.Open()
 
+
                 Dim sql As String =
                     "SELECT * FROM users " &
                     "WHERE name ILIKE @name " &
-                    "ORDER BY id"
+                    "AND created_at >= CURRENT_DATE "
+
+                If CheckBox1.Checked Then
+
+                    sql &= "AND status = 'NG' "
+
+                End If
+
+                sql &= "ORDER BY created_at DESC"
 
                 Using cmd As New NpgsqlCommand(sql, conn)
 
@@ -45,6 +57,67 @@ Public Class Form1
                     da.Fill(dt)
 
                     DataGridView1.DataSource = dt
+
+                    ' DataGridView設定
+                    DataGridView1.AutoSizeColumnsMode =
+                        DataGridViewAutoSizeColumnsMode.Fill
+
+                    DataGridView1.SelectionMode =
+                        DataGridViewSelectionMode.FullRowSelect
+
+                    DataGridView1.MultiSelect = False
+
+                    DataGridView1.ReadOnly = True
+
+                    DataGridView1.AllowUserToAddRows = False
+
+                    Label1.Text = "件数: " & dt.Rows.Count.ToString()
+
+                    Dim ngCount As Integer = 0
+
+                    For Each row As DataGridViewRow In DataGridView1.Rows
+
+                        If row.IsNewRow Then
+                            Continue For
+                        End If
+
+                        Dim status As String = row.Cells("status").Value.ToString()
+
+                        If status = "NG" Then
+                            ngCount += 1
+                        End If
+
+                    Next
+
+                    Label2.Text = "NG件数: " & ngCount.ToString()
+
+                    ' NG増加時に音を鳴らす
+                    If ngCount > lastNgCount Then
+
+                        Beep()
+
+                    End If
+
+                    lastNgCount = ngCount
+
+
+                    ' 行色変更
+                    For Each row As DataGridViewRow In DataGridView1.Rows
+
+                        If row.IsNewRow Then
+                            Continue For
+                        End If
+
+                        Dim status As String =
+                        row.Cells("status").Value.ToString()
+
+                        If status = "NG" Then
+
+                            row.DefaultCellStyle.BackColor = Color.Red
+                            row.DefaultCellStyle.ForeColor = Color.White
+                        End If
+
+                    Next
 
                 End Using
 
@@ -128,12 +201,55 @@ Public Class Form1
 
     End Sub
 
+    ' タイマー
     Private Sub Timer1_Tick(sender As Object, e As EventArgs) Handles Timer1.Tick
 
         LoadData(TextBox1.Text)
 
     End Sub
 
+    ' 行ダブルクリック
+    Private Sub DataGridView1_CellDoubleClick(
+        sender As Object,
+        e As DataGridViewCellEventArgs
+    ) Handles DataGridView1.CellDoubleClick
 
+        Try
 
+            ' 行番号チェック
+            If e.RowIndex < 0 Then
+                Exit Sub
+            End If
+
+            ' 選択行取得
+            Dim row As DataGridViewRow =
+                DataGridView1.Rows(e.RowIndex)
+
+            ' 値取得
+            Dim id As String =
+                row.Cells("id").Value.ToString()
+
+            Dim name As String =
+                row.Cells("name").Value.ToString()
+
+            ' 表示
+            MessageBox.Show(
+                "ID: " & id &
+                vbCrLf &
+                "NAME: " & name
+            )
+
+        Catch ex As Exception
+
+            MessageBox.Show(ex.Message)
+
+        End Try
+
+    End Sub
+
+    Private Sub CheckBox1_CheckedChanged(sender As Object, e As EventArgs) Handles CheckBox1.CheckedChanged
+
+        LoadData(TextBox1.Text)
+
+    End Sub
 End Class

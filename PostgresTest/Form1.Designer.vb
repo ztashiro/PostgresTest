@@ -28,15 +28,18 @@ Partial Class Form1
         Button1 = New Button()
         Button2 = New Button()
         Timer1 = New Timer(components)
+        Label1 = New Label()
+        Label2 = New Label()
+        CheckBox1 = New CheckBox()
         CType(DataGridView1, ComponentModel.ISupportInitialize).BeginInit()
         SuspendLayout()
         ' 
         ' DataGridView1
         ' 
         DataGridView1.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize
-        DataGridView1.Location = New Point(97, 140)
+        DataGridView1.Location = New Point(97, 180)
         DataGridView1.Name = "DataGridView1"
-        DataGridView1.Size = New Size(564, 150)
+        DataGridView1.Size = New Size(564, 202)
         DataGridView1.TabIndex = 0
         ' 
         ' TextBox1
@@ -69,11 +72,42 @@ Partial Class Form1
         Timer1.Enabled = True
         Timer1.Interval = 5000
         ' 
+        ' Label1
+        ' 
+        Label1.AutoSize = True
+        Label1.Location = New Point(97, 135)
+        Label1.Name = "Label1"
+        Label1.Size = New Size(43, 15)
+        Label1.TabIndex = 4
+        Label1.Text = "件数: 0"
+        ' 
+        ' Label2
+        ' 
+        Label2.AutoSize = True
+        Label2.Location = New Point(97, 153)
+        Label2.Name = "Label2"
+        Label2.Size = New Size(60, 15)
+        Label2.TabIndex = 5
+        Label2.Text = "NG件数: 0"
+        ' 
+        ' CheckBox1
+        ' 
+        CheckBox1.AutoSize = True
+        CheckBox1.Location = New Point(97, 113)
+        CheckBox1.Name = "CheckBox1"
+        CheckBox1.Size = New Size(88, 19)
+        CheckBox1.TabIndex = 6
+        CheckBox1.Text = "NGのみ表示"
+        CheckBox1.UseVisualStyleBackColor = True
+        ' 
         ' Form1
         ' 
         AutoScaleDimensions = New SizeF(7F, 15F)
         AutoScaleMode = AutoScaleMode.Font
         ClientSize = New Size(800, 450)
+        Controls.Add(CheckBox1)
+        Controls.Add(Label2)
+        Controls.Add(Label1)
         Controls.Add(Button2)
         Controls.Add(Button1)
         Controls.Add(TextBox1)
@@ -90,5 +124,8 @@ Partial Class Form1
     Friend WithEvents Button1 As Button
     Friend WithEvents Button2 As Button
     Friend WithEvents Timer1 As Timer
+    Friend WithEvents Label1 As Label
+    Friend WithEvents Label2 As Label
+    Friend WithEvents CheckBox1 As CheckBox
 
 End Class
